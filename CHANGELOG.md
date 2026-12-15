@@ -4,6 +4,19 @@ All notable changes to Ulak. Versions follow
 [semantic versioning](https://semver.org); before 1.0, a minor version may
 change things that need a step from you, and its notes say so.
 
+## 0.2.4 - 2026-12-15
+
+### Fixed
+
+- **Security update.** curve25519-dalek, used for the encrypted link between
+  the phone and the PC, moves to 5.1.0 for advisory RUSTSEC-2026-0620.
+- On Linux, the virtual webcam is found again when its device carries the
+  Ulak name.
+
+### Changed
+
+- Compatible updates of the Rust dependencies.
+
 ## 0.2.3 - 2026-11-06
 
 ### New
