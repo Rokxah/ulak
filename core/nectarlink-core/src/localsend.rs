@@ -2335,8 +2335,18 @@ fn der_bit_string(bytes: &[u8]) -> Vec<u8> {
     der_tlv(0x03, &body)
 }
 
+/// The TLS provider for LocalSend links. rustls deprecated ring's provider
+/// for its lack of post-quantum key exchange; the one that has it (aws-lc-rs)
+/// needs a C toolchain on every target, Android included. LocalSend's own
+/// protocol uses self-signed certificates on the local network (any is
+/// accepted, see `LocalSendCertVerifier`), so ring stays.
+#[allow(deprecated)]
+fn tls_provider() -> Arc<rustls::crypto::CryptoProvider> {
+    Arc::new(rustls::crypto::ring::default_provider())
+}
+
 fn build_server_tls_config(identity: &LocalSendIdentity) -> Result<ServerConfig> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = tls_provider();
     let cert = CertificateDer::from(identity.cert_der.clone());
     let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(identity.key_pkcs8.clone()));
     ServerConfig::builder_with_provider(provider)
@@ -2348,7 +2358,7 @@ fn build_server_tls_config(identity: &LocalSendIdentity) -> Result<ServerConfig>
 }
 
 fn build_client_tls_config() -> Result<ClientConfig> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = tls_provider();
     let verifier = Arc::new(LocalSendCertVerifier(provider.clone()));
     let config = ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
