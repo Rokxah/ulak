@@ -126,6 +126,10 @@ zbus.workspace = true
 cc = "1"
 pkg-config = "0.3"
 cxx-qt-build = { workspace = true, features = ["link_qt_object_files"] }
+# Generates the C++ half of the bridge: it has to be the release of the held
+# cxx (see the workspace Cargo.toml), or the symbol names differ and the app
+# doesn't link. Named here only to hold it.
+cxx-gen = "=0.7.202"
 embed-resource.workspace = true
 
 [dev-dependencies]
